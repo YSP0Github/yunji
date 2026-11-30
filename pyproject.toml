@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "yunji"
-version = "0.5.0"
-description = "A PyQt5-based lightweight text editor"
+version = "1.0.0"
+description = "云记 · 文本加工台：识别剪贴板内容，一键转成你要的样子"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.9"
 license = "MIT"
 authors = [
   { name = "Yun Song", email = "ysp@cug.edu.cn" }
@@ -19,8 +19,8 @@ dependencies = [
 classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
-  "Operating System :: OS Independent",
-  "Topic :: Text Editors",
+  "Operating System :: Microsoft :: Windows",
+  "Topic :: Utilities",
 ]
 
 [project.urls]
@@ -28,7 +28,8 @@ Homepage = "https://github.com/YSP0Github/yunji"
 Repository = "https://github.com/YSP0Github/yunji.git"
 
 [project.scripts]
-yunji = "yunji.editor:cli_editor"
+yunji = "yunji.app:main"
+yunji-classic = "yunji.editor:cli_editor"
 
 [tool.setuptools.packages.find]
 include = ["yunji*"]

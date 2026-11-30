@@ -1,125 +1,126 @@
-# 云记 (Yunji Editor)
+# 云记 · 文本加工台
 
-云记是一款基于 PyQt5 的轻量文本编辑器，支持常见的纯文本编辑、查找替换、Python 语法高亮、命令行启动和简单插件扩展。
+> 把剪贴板里的东西认出来，一键变成你要的样子。
 
-## 功能
+JSON 压成一行、SQL 排好版、时间戳翻成日期、URL 拆出参数、Base64 解出原文、JWT 看清过期时间、CSV 转成 Markdown 表格——这些都是每次都要开一次网页工具、或者手敲几行脚本的活。云记把它们收进一个 `Ctrl+Alt+Space` 里。
 
-- 打开、保存、另存为
-- 新建窗口
-- 撤销、重做、剪切、复制、粘贴
-- 查找、替换、全部替换
-- Python 语法高亮（`.py` / `.pyw`）
-- 显示行号、设置行号颜色
-- 自动换行
-- 字体设置、正文颜色设置
-- 命令行打开文件或目录，支持 `--version`、`--plugin-dir`、`--no-plugins`
-- 简单插件机制：从插件目录加载带有 `activate(editor)` 的 `.py` 文件
-- 状态栏显示路径、行列、编码、文件大小、缩放比例和插入/改写模式
+![界面示意](docs/demo-dark.png)
+
+浅色主题：
+
+![浅色主题](docs/demo-light.png)
+
+## 它解决了什么问题
+
+旧版云记是一个 PyQt5 文本编辑器：打开、保存、查找替换、Python 高亮。功能没错，但记事本能做、VSCode 做得更好，所以装上之后大概率不会再打开第二次。
+
+1.0 把它改成只做一件事：**识别 + 加工**。你不需要先告诉它"这是 JSON"，它自己认；认完直接把能做的动作列出来，默认推荐的那个按 `Ctrl+Enter` 就执行。
+
+## 核心体验
+
+- **全局热键**：`Ctrl+Alt+Space` 随时呼出，自动抓走剪贴板内容，不打断手上的活
+- **自动识别**：JSON、JSON Lines、Python 字面量、SQL、时间戳、ISO 时间、URL、Base64、JWT、颜色、UUID、CSV、Markdown 表格、数字列表
+- **三栏布局**：左输入、中动作、右输出，输入输出都带语法高亮
+- **链式加工**：输出可以一键"替换回输入"，接着做下一道工序
+- **托盘常驻**：关窗口不退出，双击托盘图标即可唤回；历史记录里能翻回上一次的结果
+- **深色 / 浅色**：两套配色，跟随你的习惯
+
+## 能做什么
+
+| 识别到 | 可用动作 |
+| --- | --- |
+| JSON | 美化、压缩成一行、键名排序、转 Python 字面量、转 CSV、提取所有键路径 |
+| JSON Lines | 合并成 JSON 数组、转 CSV |
+| Python 字面量 | 转 JSON、pprint 美化 |
+| SQL | 格式化（关键字大写、按子句换行）、压成一行 |
+| 时间戳 / ISO 时间 | 转本地时间、转 ISO 8601、秒↔毫秒、日期转时间戳 |
+| URL | 解码、编码、拆解查询参数、去掉 utm_* 等追踪参数 |
+| Base64 | 解码（自动识别 UTF-8 / GBK）、编码、解码后顺手美化 JSON |
+| JWT | 解析 Header / Payload，标注签发、生效、过期时间 |
+| 颜色 | HEX / RGB / HSL 互转、判断该配深色字还是浅色字、生成五档色阶 |
+| CSV / Markdown 表格 | 转 JSON、转 Markdown 表格、对齐列宽、转 Tab 分隔 |
+| 数字列表 | 合计、均值、极值、中位、极差 |
+| 任意文本 | 去重行、排序、删空行、加行号、大小写、字数统计、提取链接 / 邮箱 / 数字、转义为字符串 |
+
+共 40 多个动作，全部是纯函数实现，可单独测试。
 
 ## 快捷键
 
-- `Ctrl+O`：打开文件
-- `Ctrl+S`：保存文件
-- `Ctrl+Shift+S`：另存为
-- `Ctrl+N`：新建窗口
-- `Ctrl+Z`：撤销
-- `Ctrl+Y`：重做
-- `Ctrl+X`：剪切
-- `Ctrl+C`：复制
-- `Ctrl+V`：粘贴
-- `Ctrl+F`：查找
-- `Ctrl+H`：替换
-- `Ctrl+B`：加粗
-- `Ctrl+I`：斜体
+| 快捷键 | 作用 |
+| --- | --- |
+| `Ctrl+Alt+Space` | 全局呼出 / 收起窗口 |
+| `Ctrl+Enter` | 执行推荐动作 |
+| `Ctrl+Shift+C` | 复制结果 |
+| `Ctrl+L` | 从剪贴板抓取 |
+| `Ctrl+O` | 打开文件到输入区 |
+| `Ctrl+S` | 保存结果 |
+| `Ctrl+H` | 加工历史 |
+| `Esc` | 收起窗口 |
 
-## 安装和运行
+> 全局热键被别的软件占用时，程序会在托盘提示，双击托盘图标同样能唤出。
 
-### 从源码运行
+## 安装运行
 
 ```bash
-pip install -r requirements.txt
-python -m yunji.editor
-```
+# 直接用（需要 Python 3.9+ 与 PyQt5）
+python -m yunji
 
-### 以可编辑模式安装
-
-```bash
+# 或者安装成命令
 pip install -e .
 yunji
 ```
 
-### 打开指定文件或目录
+Windows 上也可以直接双击仓库根目录的 `启动云记.bat`（默认调用 `G:\miniconda3\envs\python_3.11` 的解释器，找不到就退回系统 `pythonw`）。
+
+启动时可以直接带一个文件：
 
 ```bash
-yunji path/to/file.txt
-yunji path/to/project
+yunji notes.sql
+```
+
+其他参数：
+
+```bash
+yunji --classic        # 打开旧版纯文本编辑器
+yunji --no-hotkey      # 不注册全局快捷键
+yunji --hidden         # 只在托盘里待着
 yunji --version
-yunji --no-plugins
-yunji --plugin-dir ./plugins path/to/file.py
-```
-
-## 插件
-
-Yunji 会自动扫描以下插件目录：
-
-- 当前工作目录下的 `plugins/`
-- 用户主目录下的 `.yunji/plugins/`
-
-插件是普通 Python 文件，可提供 `activate(editor)` 函数：
-
-```python
-def activate(editor):
-    editor.statusBar().showMessage("插件已加载", 3000)
-```
-
-也可以通过命令行指定额外插件目录：
-
-```bash
-yunji --plugin-dir ./plugins
 ```
 
 ## 开发
 
-运行测试：
-
 ```bash
-python -m pytest
+python -m pytest          # 纯逻辑测试，不需要图形界面
 ```
 
-GUI 测试默认跳过。如需在支持 Qt GUI 的环境中运行：
-
-```bash
-YUNJI_RUN_GUI_TESTS=1 python -m pytest
-```
-
-Windows PowerShell：
-
-```powershell
-$env:YUNJI_RUN_GUI_TESTS = "1"
-python -m pytest
-```
-
-## 项目结构
+项目结构：
 
 ```text
 yunji/
-  editor.py             # 主窗口和应用入口
-  text_editor.py        # 文本编辑控件与行号区域
-  find_replace.py       # 查找/替换对话框
-  find_service.py       # 查找/替换纯逻辑
-  syntax_highlighter.py # Python 语法高亮
-  plugin_manager.py     # 插件发现和加载
-  file_io.py            # 文件读取和大小格式化
-  images/               # 图标资源
+  app.py              # 入口：托盘、全局热键、单实例
+  main_window.py      # 三栏主窗口
+  detectors.py        # 内容识别（纯 Python）
+  transforms.py       # 40+ 加工动作（纯 Python）
+  highlighters.py     # JSON / Python / SQL / Markdown 高亮
+  theme.py            # 深色 / 浅色配色
+  settings.py         # 配置与历史持久化
+  hotkey.py           # Windows 全局热键
+  editor.py           # 旧版纯文本编辑器（--classic）
+  text_editor.py      # 旧版编辑器控件
+  find_replace.py     # 旧版查找替换对话框
+  syntax_highlighter.py
 ```
+
+配置和历史写在 `%APPDATA%\Yunji\` 下（`settings.json` / `history.json`），删掉即恢复默认。
 
 ## 打包
 
-项目使用 `pyproject.toml` 管理打包元数据，可构建 wheel：
-
 ```bash
-python -m pip wheel . --no-deps -w dist
+python -m pip install pyinstaller
+pyinstaller --noconfirm --windowed --icon yunji/editor.ico --name yunji yunji/app.py
 ```
+
+注意：`dist/` 里现成的 `editor.exe` 是 0.5.0 的旧版编辑器产物，重新打包后请以新生成的 `yunji.exe` 为准。
 
 ## License
 
