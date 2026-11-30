@@ -5,9 +5,9 @@
 查看器负责把文件看清楚：行号、语法高亮、查找、跳行、缩放，打开即用、只读不误改。
 需要处理文本时，点右侧的「加工台」竖条展开侧边栏——它会把剪贴板里的 JSON、SQL、时间戳、URL、Base64、JWT、颜色、表格认出来，再一键转成你要的样子。
 
-![文本查看器](docs/demo-viewer.png)
+![文本查看器](https://raw.githubusercontent.com/YSP0Github/yunji/main/docs/demo-viewer.png)
 
-![加工台展开](docs/demo-workbench.png)
+![加工台展开](https://raw.githubusercontent.com/YSP0Github/yunji/main/docs/demo-workbench.png)
 
 ## 默认功能：文本查看器
 
@@ -45,7 +45,7 @@
 - **链式加工**：结果可以「替换回输入」，接着做下一道工序
 - **历史**：最近 40 次加工可回溯（时间、动作、输入预览）
 
-![浅色主题](docs/demo-light.png)
+![浅色主题](https://raw.githubusercontent.com/YSP0Github/yunji/main/docs/demo-light.png)
 
 ## 快捷键
 
