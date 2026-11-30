@@ -38,8 +38,13 @@ DRAWER_WIDTH = 380
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, settings: Settings | None = None, history: History | None = None):
-        super().__init__()
+    def __init__(
+        self,
+        settings: Settings | None = None,
+        history: History | None = None,
+        parent: QWidget | None = None,
+    ):
+        super().__init__(parent)
         self.settings = settings or Settings()
         self.history = history or History(limit=self.settings.get("history_limit", 40))
         self.tray = None

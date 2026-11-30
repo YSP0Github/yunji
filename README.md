@@ -100,12 +100,20 @@ import subprocess
 subprocess.Popen(["yunji", str(sac_or_log_path)])
 ```
 
-如果 SeisY 本身是 Python 进程、想直接嵌进同一个事件循环，也可以调用入口函数：
+如果 SeisY 本身就是 PyQt 程序、想共用同一个事件循环，用 `create_viewer()`：它复用宿主已有的 `QApplication`，只建窗口、不进事件循环，拿回来自己 `show()` 即可。
 
 ```python
-from yunji.app import open_viewer
-open_viewer(r"G:\data\run.log")
+import yunji
+
+win = yunji.create_viewer(r"G:\data\run.log")
+win.show()                      # 之后 SeisY 正常跑自己的 app.exec_()
+win.open_path(r"G:\data\other.log")   # 想换文件随时调
+win.set_drawer_open(True)       # 需要加工文本时展开侧栏
 ```
+
+`open_viewer(path)` 是另一条路：先尝试把文件交给已运行的云记（立即返回 0），没有在跑时自己起完整实例并阻塞到窗口关闭，所以别在 SeisY 的 UI 线程里直接调它。
+
+`import yunji` 本身只拿到 `__version__`，PyQt5 要等到 `create_viewer()` 被调用时才导入，不会拖慢宿主启动。
 
 ## 配置
 

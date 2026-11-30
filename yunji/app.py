@@ -175,8 +175,45 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def open_viewer(path: str | None = None) -> int:
-    """给别的程序（例如 SeisY）调用的入口：打开一个文件进查看器。"""
+    """给别的程序（例如 SeisY）调用的入口：打开一个文件进查看器。
+
+    会先尝试交给已运行的云记窗口（立即返回）；没有在跑时自己起一个完整实例并
+    进入事件循环，因此本函数会阻塞到窗口关闭。嵌入已有 Qt 事件循环的程序请改用
+    :func:`create_viewer`。
+    """
     return main([path] if path else [])
+
+
+def create_viewer(
+    path: str | None = None,
+    *,
+    settings: Settings | None = None,
+    history: History | None = None,
+    parent=None,
+) -> MainWindow:
+    """在调用方自己的 Qt 事件循环里创建查看器窗口，不阻塞、不建单实例。
+
+    复用已存在的 ``QApplication``；调用方拿到窗口后自行 ``show()`` 即可。适合
+    SeisY 这类本身就是 PyQt 程序的宿主。返回的窗口把 QApplication 和单实例服务
+    的引用挂在 ``_yunji_app`` / ``_yunji_server`` 上，避免被回收。
+    """
+    app = QApplication.instance()
+    if app is None:
+        app = QApplication(sys.argv[:1])
+        app.setApplicationName("Yunji")
+        app.setQuitOnLastWindowClosed(False)
+
+    settings = settings or Settings()
+    win = MainWindow(
+        settings=settings,
+        history=history or History(limit=settings.get("history_limit", 40)),
+        parent=parent,
+    )
+    win._yunji_app = app
+    win._yunji_server = _start_server(win)
+    if path and os.path.isfile(path):
+        win.open_path(path)
+    return win
 
 
 if __name__ == "__main__":
