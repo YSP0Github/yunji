@@ -17,6 +17,7 @@ DEFAULTS = {
     "hotkey": "Ctrl+Alt+Space",
     "window": None,
     "splitter": None,
+    "drawer_open": False,
     "history_limit": 40,
 }
 

@@ -1,31 +1,30 @@
-# 云记 · 文本加工台
+# 云记 · Yunji
 
-> 把剪贴板里的东西认出来，一键变成你要的样子。
+一个**文本查看器**，右侧挂着一个可展开的**文本加工台**。
 
-JSON 压成一行、SQL 排好版、时间戳翻成日期、URL 拆出参数、Base64 解出原文、JWT 看清过期时间、CSV 转成 Markdown 表格——这些都是每次都要开一次网页工具、或者手敲几行脚本的活。云记把它们收进一个 `Ctrl+Alt+Space` 里。
+查看器负责把文件看清楚：行号、语法高亮、查找、跳行、缩放，打开即用、只读不误改。
+需要处理文本时，点右侧的「加工台」竖条展开侧边栏——它会把剪贴板里的 JSON、SQL、时间戳、URL、Base64、JWT、颜色、表格认出来，再一键转成你要的样子。
 
-![界面示意](docs/demo-dark.png)
+![文本查看器](docs/demo-viewer.png)
 
-浅色主题：
+![加工台展开](docs/demo-workbench.png)
 
-![浅色主题](docs/demo-light.png)
+## 默认功能：文本查看器
 
-## 它解决了什么问题
+- 行号 + 语法高亮：`.py` `.json` `.sql` `.md` `.yaml` `.ini`/`.toml` `.log`
+- 查找（`Ctrl+F`，带命中计数、回车下一个、`Shift+回车`上一个）
+- 跳到指定行（`Ctrl+G`）、自动换行（`Ctrl+Shift+W`）、`Ctrl+滚轮` 缩放
+- 拖入文件、`Ctrl+O`、命令行传路径都能打开
+- 编码自动识别（UTF-8 优先，失败时用 chardet 兜底）
+- 超过 10 MB 只预览前 10 MB 并标注；二进制文件直接提示，不硬塞进编辑器
+- 只读：查看器不会写回原文件，避免误改
 
-旧版云记是一个 PyQt5 文本编辑器：打开、保存、查找替换、Python 高亮。功能没错，但记事本能做、VSCode 做得更好，所以装上之后大概率不会再打开第二次。
+## 侧边栏：文本加工台
 
-1.0 把它改成只做一件事：**识别 + 加工**。你不需要先告诉它"这是 JSON"，它自己认；认完直接把能做的动作列出来，默认推荐的那个按 `Ctrl+Enter` 就执行。
+侧边栏默认收起，点右侧竖条或按 `Ctrl+B` 展开，再点一次收起。
 
-## 核心体验
-
-- **全局热键**：`Ctrl+Alt+Space` 随时呼出，自动抓走剪贴板内容，不打断手上的活
 - **自动识别**：JSON、JSON Lines、Python 字面量、SQL、时间戳、ISO 时间、URL、Base64、JWT、颜色、UUID、CSV、Markdown 表格、数字列表
-- **三栏布局**：左输入、中动作、右输出，输入输出都带语法高亮
-- **链式加工**：输出可以一键"替换回输入"，接着做下一道工序
-- **托盘常驻**：关窗口不退出，双击托盘图标即可唤回；历史记录里能翻回上一次的结果
-- **深色 / 浅色**：两套配色，跟随你的习惯
-
-## 能做什么
+- **40+ 个动作**，按类型分组，默认推荐项高亮，`Ctrl+Enter` 直接执行
 
 | 识别到 | 可用动作 |
 | --- | --- |
@@ -35,57 +34,87 @@ JSON 压成一行、SQL 排好版、时间戳翻成日期、URL 拆出参数、B
 | SQL | 格式化（关键字大写、按子句换行）、压成一行 |
 | 时间戳 / ISO 时间 | 转本地时间、转 ISO 8601、秒↔毫秒、日期转时间戳 |
 | URL | 解码、编码、拆解查询参数、去掉 utm_* 等追踪参数 |
-| Base64 | 解码（自动识别 UTF-8 / GBK）、编码、解码后顺手美化 JSON |
+| Base64 | 解码、编码、解码后顺手美化 JSON |
 | JWT | 解析 Header / Payload，标注签发、生效、过期时间 |
-| 颜色 | HEX / RGB / HSL 互转、判断该配深色字还是浅色字、生成五档色阶 |
+| 颜色 | HEX / RGB / HSL 互转、深浅字判断、五档色阶 |
 | CSV / Markdown 表格 | 转 JSON、转 Markdown 表格、对齐列宽、转 Tab 分隔 |
 | 数字列表 | 合计、均值、极值、中位、极差 |
 | 任意文本 | 去重行、排序、删空行、加行号、大小写、字数统计、提取链接 / 邮箱 / 数字、转义为字符串 |
 
-共 40 多个动作，全部是纯函数实现，可单独测试。
+- **取用选中内容**：查看器里选中一段文字 → 点「加工选中」，直接进加工台
+- **链式加工**：结果可以「替换回输入」，接着做下一道工序
+- **历史**：最近 40 次加工可回溯（时间、动作、输入预览）
+
+![浅色主题](docs/demo-light.png)
 
 ## 快捷键
 
 | 快捷键 | 作用 |
 | --- | --- |
-| `Ctrl+Alt+Space` | 全局呼出 / 收起窗口 |
+| `Ctrl+Alt+Space` | 全局呼出加工台并抓取剪贴板（窗口在后台也能用） |
+| `Ctrl+B` | 展开 / 收起加工台 |
+| `Ctrl+O` | 打开文件 |
+| `Ctrl+F` | 查找 |
+| `Ctrl+G` | 跳到行 |
+| `Ctrl+Shift+W` | 自动换行开关 |
+| `Ctrl+L` | 展开加工台并抓取剪贴板 |
+| `Ctrl+Shift+C` | 复制加工结果 |
 | `Ctrl+Enter` | 执行推荐动作 |
-| `Ctrl+Shift+C` | 复制结果 |
-| `Ctrl+L` | 从剪贴板抓取 |
-| `Ctrl+O` | 打开文件到输入区 |
-| `Ctrl+S` | 保存结果 |
-| `Ctrl+H` | 加工历史 |
-| `Esc` | 收起窗口 |
+| `F5` | 重新加载当前文件 |
+| `Esc` | 依次关查找条 → 关加工台 → 收起窗口 |
 
-> 全局热键被别的软件占用时，程序会在托盘提示，双击托盘图标同样能唤出。
+> 全局热键被别的软件占用时，程序会在托盘提示，双击托盘图标同样能唤回。
 
 ## 安装运行
 
 ```bash
-# 直接用（需要 Python 3.9+ 与 PyQt5）
-python -m yunji
-
-# 或者安装成命令
-pip install -e .
-yunji
+pip install yunji          # 发布到 PyPI 后即可直接装
+yunji                      # 打开空的查看器
+yunji path/to/file.log     # 直接打开一个文件
 ```
 
-Windows 上也可以直接双击仓库根目录的 `启动云记.bat`（默认调用 `G:\miniconda3\envs\python_3.11` 的解释器，找不到就退回系统 `pythonw`）。
-
-启动时可以直接带一个文件：
+开发时也可以：
 
 ```bash
-yunji notes.sql
+python -m yunji path/to/file
 ```
+
+Windows 上双击仓库根目录的 `启动云记.bat` 也可以（脚本会优先用 `G:\miniconda3\envs\python_3.11` 的解释器，找不到就退回 `pythonw`）。
 
 其他参数：
 
 ```bash
-yunji --classic        # 打开旧版纯文本编辑器
+yunji --workbench      # 启动时就展开加工台
 yunji --no-hotkey      # 不注册全局快捷键
-yunji --hidden         # 只在托盘里待着
+yunji --hidden         # 只留托盘
+yunji --classic        # 打开旧版纯文本编辑器
 yunji --version
 ```
+
+## 在 SeisY 里怎么用
+
+单实例设计：已经开着一个云记窗口时，再次执行 `yunji 新文件` 不会开第二个进程，而是把文件送到现有窗口并置前。
+
+```python
+import subprocess
+subprocess.Popen(["yunji", str(sac_or_log_path)])
+```
+
+如果 SeisY 本身是 Python 进程、想直接嵌进同一个事件循环，也可以调用入口函数：
+
+```python
+from yunji.app import open_viewer
+open_viewer(r"G:\data\run.log")
+```
+
+## 配置
+
+配置与历史存在 `%APPDATA%\Yunji\`：
+
+- `settings.json`：主题、置顶、是否自动抓剪贴板、加工台是否展开、窗口位置
+- `history.json`：最近 40 次加工记录
+
+删掉即恢复默认。
 
 ## 开发
 
@@ -97,21 +126,19 @@ python -m pytest          # 纯逻辑测试，不需要图形界面
 
 ```text
 yunji/
-  app.py              # 入口：托盘、全局热键、单实例
-  main_window.py      # 三栏主窗口
+  app.py              # 入口：单实例、托盘、全局热键、文件转发
+  main_window.py      # 主窗口：查看器 + 侧边栏抽屉
+  viewer.py           # 文本查看器：行号、高亮、查找、跳行、缩放
+  workbench.py        # 加工台：抓取、识别、动作、结果
   detectors.py        # 内容识别（纯 Python）
   transforms.py       # 40+ 加工动作（纯 Python）
-  highlighters.py     # JSON / Python / SQL / Markdown 高亮
+  filetypes.py        # 文件后缀 → 高亮语言（纯 Python）
+  highlighters.py     # JSON / Python / SQL / Markdown / YAML / INI / 日志高亮
   theme.py            # 深色 / 浅色配色
   settings.py         # 配置与历史持久化
   hotkey.py           # Windows 全局热键
   editor.py           # 旧版纯文本编辑器（--classic）
-  text_editor.py      # 旧版编辑器控件
-  find_replace.py     # 旧版查找替换对话框
-  syntax_highlighter.py
 ```
-
-配置和历史写在 `%APPDATA%\Yunji\` 下（`settings.json` / `history.json`），删掉即恢复默认。
 
 ## 打包
 
@@ -120,7 +147,7 @@ python -m pip install pyinstaller
 pyinstaller --noconfirm --windowed --icon yunji/editor.ico --name yunji yunji/app.py
 ```
 
-注意：`dist/` 里现成的 `editor.exe` 是 0.5.0 的旧版编辑器产物，重新打包后请以新生成的 `yunji.exe` 为准。
+`dist/` 里现成的 `editor.exe` 是 0.5.0 的旧产物，重新打包后请以新生成的 `yunji.exe` 为准。
 
 ## License
 

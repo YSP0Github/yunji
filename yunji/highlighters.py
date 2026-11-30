@@ -103,6 +103,43 @@ def _rules_for(language: str, colors: dict):
             (QRegularExpression(r"^\s*>\s.*$"), comment, 0),
         ]
 
+    if language == "yaml":
+        return [
+            (QRegularExpression(r"#[^\n]*"), comment, 0),
+            (QRegularExpression(r"'[^']*'|\"[^\"]*\""), string, 0),
+            (QRegularExpression(r"\b-?\d+(?:\.\d+)?\b"), number, 0),
+            (
+                QRegularExpression(
+                    r"\b(?:true|false|null|yes|no|on|off)\b", QRegularExpression.CaseInsensitiveOption
+                ),
+                literal,
+                0,
+            ),
+            (QRegularExpression(r"^[ \t-]*[\w./\-]+(?=\s*:)"), key, 0),
+        ]
+
+    if language == "ini":
+        return [
+            (QRegularExpression(r"^\s*[;#].*$"), comment, 0),
+            (QRegularExpression(r"^\s*\[[^\]]*\]"), keyword, 0),
+            (QRegularExpression(r"^\s*[\w.\-]+(?=\s*[=:])"), key, 0),
+            (QRegularExpression(r"'[^']*'|\"[^\"]*\""), string, 0),
+            (QRegularExpression(r"\b-?\d+(?:\.\d+)?\b"), number, 0),
+        ]
+
+    if language == "log":
+        return [
+            (
+                QRegularExpression(r"\b(?:ERROR|FATAL|CRITICAL|Traceback)\b"),
+                _fmt(colors.get("error", "#ff7a85"), bold=True),
+                0,
+            ),
+            (QRegularExpression(r"\b(?:WARN|WARNING)\b"), _fmt(colors.get("warn", "#ffcb6b"), bold=True), 0),
+            (QRegularExpression(r"\bINFO\b"), _fmt(colors["key"], bold=True), 0),
+            (QRegularExpression(r"\b(?:DEBUG|TRACE)\b"), comment, 0),
+            (QRegularExpression(r"\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[.,]\d+)?"), comment, 0),
+        ]
+
     return []
 
 

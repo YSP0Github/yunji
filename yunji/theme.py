@@ -48,6 +48,10 @@ TOKENS = {
         "literal": "#ffd479",
         "comment": "#5f7183",
         "punct": "#64798c",
+        "error": "#ff7a85",
+        "warn": "#ffcb6b",
+        "gutter": "#46586a",
+        "gutter_bg": "#0f141a",
     },
     "light": {
         "key": "#0550ae",
@@ -57,6 +61,10 @@ TOKENS = {
         "literal": "#b45309",
         "comment": "#8b98a5",
         "punct": "#57606a",
+        "error": "#b3261e",
+        "warn": "#a15c00",
+        "gutter": "#9aa8b8",
+        "gutter_bg": "#f1f4f8",
     },
 }
 
@@ -76,6 +84,54 @@ QFrame#Header {
 QFrame#Footer {
     background: $panel;
     border-top: 1px solid $border;
+}
+QFrame#Strip {
+    background: $panel;
+    border-left: 1px solid $border;
+}
+QPushButton#StripButton {
+    background: transparent;
+    border: none;
+    color: $dim;
+    font-size: 11px;
+    padding: 8px 1px;
+}
+QPushButton#StripButton:hover {
+    color: $accent;
+    background: $hover;
+}
+QFrame#Drawer {
+    background: $panel;
+    border-left: 1px solid $border;
+}
+QScrollArea#ActionPane {
+    background: $panel2;
+    border: 1px solid $border_soft;
+    border-radius: 6px;
+}
+QLabel#FileName {
+    color: $text;
+    font-size: 13px;
+    font-weight: 600;
+}
+QLineEdit {
+    background: $panel2;
+    color: $text;
+    border: 1px solid $border;
+    border-radius: 5px;
+    padding: 4px 8px;
+    selection-background-color: $accent_soft;
+}
+QLineEdit:focus {
+    border: 1px solid $accent_line;
+}
+QPushButton#Small {
+    font-size: 11px;
+    padding: 3px 8px;
+}
+QSplitter::handle:vertical {
+    background: $border_soft;
+    height: 1px;
 }
 QLabel#Title {
     color: $text;

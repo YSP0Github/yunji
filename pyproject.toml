@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "yunji"
-version = "1.0.0"
-description = "云记 · 文本加工台：识别剪贴板内容，一键转成你要的样子"
+version = "1.1.0"
+description = "云记：文本查看器 + 可展开的文本加工台"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
@@ -27,8 +27,10 @@ classifiers = [
 Homepage = "https://github.com/YSP0Github/yunji"
 Repository = "https://github.com/YSP0Github/yunji.git"
 
-[project.scripts]
+[project.gui-scripts]
 yunji = "yunji.app:main"
+
+[project.scripts]
 yunji-classic = "yunji.editor:cli_editor"
 
 [tool.setuptools.packages.find]
