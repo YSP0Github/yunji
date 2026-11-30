@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "yunji"
-version = "1.1.1"
+version = "1.1.2"
 description = "云记：文本查看器 + 可展开的文本加工台"
 readme = "README.md"
 requires-python = ">=3.9"
