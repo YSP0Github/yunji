@@ -11,7 +11,7 @@
 
 from typing import Any
 
-__version__ = "1.1.5"
+__version__ = "1.1.6"
 
 _LAZY_ATTRS = ("open_viewer", "create_viewer", "MainWindow")
 

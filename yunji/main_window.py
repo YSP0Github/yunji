@@ -7,7 +7,7 @@ import os
 import sys
 from pathlib import Path
 
-from PyQt5.QtCore import QRect, QSize, Qt, QTimer
+from PyQt5.QtCore import QEvent, QRect, QSize, Qt, QTimer
 from PyQt5.QtGui import QIcon, QKeySequence
 from PyQt5.QtWidgets import (
     QApplication,
@@ -195,8 +195,9 @@ class MainWindow(QMainWindow):
     def set_drawer_open(self, opened: bool, grab: bool = False) -> None:
         self.drawer.setVisible(bool(opened))
         self.strip_button.setText("收\n起" if opened else "加\n工\n台")
-        self.settings.set("drawer_open", bool(opened))
-        self.settings.save()
+        if self.restore_state:
+            self.settings.set("drawer_open", bool(opened))
+            self.settings.save()
         if opened:
             self.drawer.refresh_detection()
             if grab:
@@ -219,9 +220,9 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------ 主题
 
     def _apply_theme(self) -> None:
-        app = QApplication.instance()
-        if app is not None:
-            app.setStyleSheet(theme.stylesheet(self.settings.get("theme")))
+        # 只给自己上样式。以前写的是 app.setStyleSheet()，内嵌进 SeisY 时会把
+        # 宿主整个应用的 QSS 顶掉：工具栏尺寸变化、出现白色方块都是这么来的。
+        self.setStyleSheet(theme.stylesheet(self.settings.get("theme")))
         colors = theme.tokens(self.settings.get("theme"))
         self.viewer.editor.set_colors(colors)
         self.drawer.apply_colors(colors)
@@ -331,6 +332,8 @@ class MainWindow(QMainWindow):
         self.move(area.center().x() - width // 2, max(30, area.center().y() - height // 2 - 30))
 
     def _save_geometry(self) -> None:
+        if not self.restore_state:
+            return  # 内嵌窗口的位置/置顶不该写回独立运行时的偏好
         self.settings.set("window", bytes(self.saveGeometry()).hex())
         self.settings.set("always_on_top", bool(self.pin_button.isChecked()))
         self.settings.save()
@@ -371,6 +374,19 @@ class MainWindow(QMainWindow):
         if not self._titlebar_applied:
             self._titlebar_applied = True
             self._apply_title_bar()
+
+    def changeEvent(self, event):  # noqa: N802
+        super().changeEvent(event)
+        # Windows 上设置 DWM 深色标题栏后，最大化/还原偶尔会让客户区整块不重绘
+        # （表现为一片白，切主题才恢复）。状态变化后强制整棵子树重画一次兜底。
+        if event.type() == QEvent.WindowStateChange:
+            QTimer.singleShot(0, self._repaint_all)
+
+    def _repaint_all(self) -> None:
+        self._apply_title_bar()
+        self.update()
+        for widget in self.findChildren(QWidget):
+            widget.update()
 
     def closeEvent(self, event):  # noqa: N802
         self._save_geometry()
