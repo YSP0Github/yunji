@@ -212,6 +212,7 @@ def create_viewer(
     settings: Settings | None = None,
     history: History | None = None,
     parent=None,
+    restore_state: bool = True,
 ) -> MainWindow:
     """在调用方自己的 Qt 事件循环里创建查看器窗口，不阻塞、不建单实例。
 
@@ -230,6 +231,7 @@ def create_viewer(
         settings=settings,
         history=history or History(limit=settings.get("history_limit", 40)),
         parent=parent,
+        restore_state=restore_state,
     )
     win._yunji_app = app
     win._yunji_server = _start_server(win)

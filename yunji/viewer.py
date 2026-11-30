@@ -344,6 +344,13 @@ class FileViewer(QFrame):
 
         self.editor.zoom_changed.connect(lambda percent: self.status.emit(f"缩放 {percent}%"))
 
+    def notice(self, text: str) -> None:
+        """在没打开文件时，把失败原因直接写到空白区，避免出现“一片白”。"""
+        if self.path:
+            return
+        self.meta_label.setText(text)
+        self.editor.setPlaceholderText(text)
+
     # -------------------------------------------------------- 按钮
 
     def add_header_widget(self, widget: QWidget) -> None:

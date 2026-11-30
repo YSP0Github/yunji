@@ -43,10 +43,14 @@ class MainWindow(QMainWindow):
         settings: Settings | None = None,
         history: History | None = None,
         parent: QWidget | None = None,
+        restore_state: bool = True,
     ):
         super().__init__(parent)
         self.settings = settings or Settings()
         self.history = history or History(limit=self.settings.get("history_limit", 40))
+        # 被别的程序（SeisY 之类）内嵌时关掉状态恢复：不要带着上次的加工台抽屉、
+        # 窗口位置和置顶标记冒出来，尤其别自动抓剪贴板。
+        self.restore_state = bool(restore_state)
         self.tray = None
         self.hotkey = None
         self._titlebar_applied = False
@@ -58,8 +62,12 @@ class MainWindow(QMainWindow):
         self._build_ui()
         self._wire_shortcuts()
         self._apply_theme()
-        self._restore_geometry()
-        self._restore_drawer()
+        if self.restore_state:
+            self._restore_geometry()
+            self._restore_drawer()
+        else:
+            # 内嵌场景：抽屉一律收起，且不写回 settings 里用户自己的偏好
+            self.drawer.setVisible(False)
         self._restore_status()
 
     # ------------------------------------------------------------ 界面
@@ -144,7 +152,7 @@ class MainWindow(QMainWindow):
 
         self.pin_button = QPushButton("置顶")
         self.pin_button.setCheckable(True)
-        self.pin_button.setChecked(bool(self.settings.get("always_on_top")))
+        self.pin_button.setChecked(bool(self.restore_state and self.settings.get("always_on_top")))
         self.pin_button.setCursor(Qt.PointingHandCursor)
         self.pin_button.setToolTip("窗口始终显示在最前面")
         self.pin_button.toggled.connect(self.toggle_on_top)
@@ -280,12 +288,17 @@ class MainWindow(QMainWindow):
     def open_path(self, path) -> bool:
         target = os.fspath(path)
         if os.path.isdir(target):
+            self.viewer.notice("这是一个目录，请打开具体文件")
             self.flash("这是一个目录，请拖入具体文件")
             return False
         if not os.path.exists(target):
+            self.viewer.notice(f"找不到文件：{target}")
             self.flash(f"文件不存在：{target}")
             return False
-        return self.viewer.load(target)
+        ok = self.viewer.load(target)
+        if not ok and not self.viewer.path:
+            self.viewer.notice(f"打不开 {Path(target).name}，详见窗口底部提示")
+        return ok
 
     # ------------------------------------------------------------ 状态
 
