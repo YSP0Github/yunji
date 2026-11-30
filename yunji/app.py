@@ -58,24 +58,39 @@ def _send_to_running(message: str) -> bool:
     return True
 
 
+_SERVER = None  # 每个进程只占一次单实例名字，重复调用 create_viewer 不会互相踢掉
+_TARGET = None  # 当前接收转发消息的窗口，后建的窗口会接管
+
+
 def _start_server(window: MainWindow):
+    global _SERVER, _TARGET
+    _TARGET = window
     if QLocalServer is None:
         return None
+    if _SERVER is not None:
+        return _SERVER
     QLocalServer.removeServer(SERVER_NAME)
     server = QLocalServer()
     if not server.listen(SERVER_NAME):
         return None
+    _SERVER = server
 
     def dispatch(payload: bytes) -> None:
-        for line in payload.decode("utf-8", "replace").splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            if line.startswith("open "):
-                window.open_path(line[5:].strip())
-                window.summon()
-            else:
-                window.summon()
+        target = _TARGET
+        if target is None:
+            return
+        try:
+            for line in payload.decode("utf-8", "replace").splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                if line.startswith("open "):
+                    target.open_path(line[5:].strip())
+                    target.summon()
+                else:
+                    target.summon()
+        except RuntimeError:  # 窗口已被销毁
+            pass
 
     def handle() -> None:
         connection = server.nextPendingConnection()
